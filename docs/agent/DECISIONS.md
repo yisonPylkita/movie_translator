@@ -33,7 +33,7 @@
 
 **Consequences:**
 
-- `vendor/ilass/` submodule required, built by `just setup`.
+- `vendor/ilass/` submodule required, built by `mise run setup`.
 - Static offsets (1-3s, 60-90s) still common, handled by fallback.
 
 ## 2026 — Structural dialogue detection

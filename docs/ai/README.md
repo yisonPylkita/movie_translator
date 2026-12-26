@@ -33,7 +33,7 @@ Replaced energy-specific assumptions with movie-translator constraints:
 - macOS Apple Translation/Vision/Speech bridges;
 - provider rate limits and external/browser boundaries;
 - multiple viable subtitle candidates;
-- `just check && just test` full gate.
+- `mise run check && mise run test` full gate.
 
 Not copied:
 

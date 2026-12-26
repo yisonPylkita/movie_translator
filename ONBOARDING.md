@@ -19,15 +19,17 @@ Everything is native — no CPython, no PyO3, no Python scripts.
 ## Quick start
 
 ```sh
-just brew     # macOS only — system tools (just, ffmpeg, git-lfs, pkg-config)
-just setup    # Submodules + release binary
-just run ~/Downloads/anime --dry-run
+mise trust
+mise bootstrap                       # Packages + tools + submodules + release binary
+mise run translate ~/Downloads/anime --dry-run
 ```
 
-Prerequisites: a Rust toolchain (`rustup` — version pinned in
-`rust-toolchain.toml`). Burned-in-subtitle OCR needs macOS Apple Silicon. Linux
-users: install the `Brewfile` equivalents, then `just setup`. Translation and
-ASR transcription require macOS 26+ (Apple Translation + SpeechAnalyzer).
+Prerequisites: [`mise`](https://mise.jdx.dev), plus Homebrew and the Xcode
+Command Line Tools on macOS. Rust 1.96 with rustfmt/clippy, nightly rustfmt,
+git-lfs, yt-dlp, and the formatting tools are pinned in `mise.toml` and
+`mise.lock`; FFmpeg and pkgconf come from `[bootstrap.packages]`. Burned-in-subtitle
+OCR needs macOS Apple Silicon. Translation and ASR transcription require macOS
+26+ (Apple Translation + SpeechAnalyzer).
 
 ## Subagents
 
@@ -35,36 +37,36 @@ Tracked under `.pi/skills/` — invoke via the Skill tool or subagent delegation
 
 | Agent                            | When to use                                                                                        | When NOT                                             |
 | -------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| **`gate-verify`**                | After edits: run the full gate (`just check` + `test`), report green or the exact failing gate.    | When you just want to make a fix.                    |
+| **`gate-verify`**                | After edits: run the full gate (`mise run check` + `mise run test`), report green or the exact failing gate. | When you just want to make a fix.                    |
 | **`ml-stage-debug`**             | A translation/OCR/inpainting stage misbehaves at runtime (all pure Rust — no Python).              | CLI/TUI bugs (use the main agent).                   |
 | **`subtitle-fetch-align-debug`** | Fetched subs wrong/rejected/mis-timed: providers, validation, alignment, dialogue classification.  | Anything ML/GPU (use `ml-stage-debug`).              |
 | **`benchmark-runner`**           | Audit stored benchmark results in git for regressions after a refactor. Read-only.                 | General correctness checks (use `gate-verify`).      |
 
-## Just recipes
+## mise tasks
 
-Run `just` (no args) for the live list. Key recipes:
+Run `mise tasks` for the live list. Key tasks:
 
-| Recipe           | Purpose                                                                    | DESTRUCTIVE?                   |
-| ---------------- | -------------------------------------------------------------------------- | ------------------------------ |
-| `setup`          | Bootstrap a fresh checkout: submodules + release binary.                    |                                |
-| `build`          | Release binary + vendored ilass alignment engine.                          |                                |
-| `run <input>`    | Translate (default subcommand). `--dry-run` to preview without writing.    | with `--in-place` (overwrites) |
-| `extract <input>`| Pull subtitles out (text + OCR), no translation.                           |                                |
-| `check`          | clippy `-D warnings` + `cargo fmt --check` (mirrors CI).                   |                                |
-| `test`           | Rust test suite (`cargo test --workspace`).                                |                                |
-| `fix`            | Format all, auto-fix clippy, sort Cargo.toml dependencies.                  |                                |
-| `fix-clippy`     | Auto-fix clippy warnings.                                                  |                                |
-| `check`          | clippy + format checks for all file types (no modifications).              |                                |
-| `ci`             | `check` + `test` (CI equivalent).                                          |                                |
+| Task                       | Purpose                                                                    | DESTRUCTIVE?                   |
+| -------------------------- | -------------------------------------------------------------------------- | ------------------------------ |
+| `setup`                    | Bootstrap a fresh checkout: submodules + release binary.                    |                                |
+| `build`                    | Release binaries + vendored ilass alignment engine.                         |                                |
+| `translate <input>`        | Translate (default subcommand). `--dry-run` to preview without writing.    | with `--in-place` (overwrites) |
+| `extract <input>`          | Pull subtitles out (text + OCR), no translation.                           |                                |
+| `check-clippy`             | clippy `-D warnings` (mirrors CI).                                         |                                |
+| `check`                    | clippy + format checks for all file types (no modifications).              |                                |
+| `test`                     | Rust test suite (`cargo test --workspace`).                                |                                |
+| `fix`                      | Format all, auto-fix clippy, sort Cargo.toml dependencies.                  |                                |
+| `fix-clippy`               | Auto-fix clippy warnings.                                                  |                                |
+| `ci`                       | `check` + `test` (CI equivalent).                                          |                                |
 
 ## The gate chain
 
 ```
-just check  →  clippy -D warnings + cargo fmt --check
-just test   →  cargo test --workspace
-just ci     =  check + test
+mise run check  →  clippy -D warnings + formatting checks
+mise run test   →  cargo test --workspace
+mise run ci     =  check + test
 ```
 
-Run `just check && just test` before claiming work done.
+Run `mise run check && mise run test` before claiming work done.
 
 

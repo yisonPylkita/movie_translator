@@ -59,53 +59,56 @@ with split penalties), with a built-in cross-correlation fallback.
 
 ## Quick Start
 
-Everything is driven by [`just`](https://github.com/casey/just). Run `just` (or
-`just --list`) at any time to see every available recipe.
+Everything is driven by [`mise`](https://mise.jdx.dev). Run `mise tasks` at any
+time to see every available task.
 
 ```bash
-git clone --recurse-submodules https://github.com/yisonPylkita/movie_translator.git
+git clone https://github.com/yisonPylkita/movie_translator.git
 cd movie_translator
 
-# macOS only — installs system tools: just, ffmpeg, git-lfs, pkg-config.
-just brew
+mise trust
 
-# One-shot setup: submodules + release binary.
-just setup
+# One-shot setup: Homebrew packages (ffmpeg, pkgconf) + pinned tools +
+# submodules + release binary.
+mise bootstrap
 
 # Translate an episode (dry-run first to preview without writing):
-just run ~/Downloads/episode.mkv --dry-run
+mise run translate ~/Downloads/episode.mkv --dry-run
 # Remove --dry-run to actually write output.
 ```
 
-Prerequisites: a Rust toolchain (`rustup` — version pinned in
-`rust-toolchain.toml`). **Translation and ASR transcription require macOS 26+**
-(Apple Translation + SpeechAnalyzer). Burned-in-subtitle OCR needs macOS Apple
-Silicon (Apple Vision). Linux users: install the Brewfile equivalents, then `just
-setup`; the pipeline works but translation falls back gracefully when Apple
-frameworks are unavailable.
+Prerequisites: [`mise`](https://mise.jdx.dev), and on macOS Homebrew (used by
+`mise bootstrap` for FFmpeg and pkgconf) plus the Xcode Command Line Tools for
+`swiftc`. Rust 1.96 with rustfmt/clippy, nightly rustfmt, git-lfs, yt-dlp, and
+the formatting tools are pinned in `mise.toml` and `mise.lock`.
+**Translation and ASR transcription require macOS 26+** (Apple Translation +
+SpeechAnalyzer). Burned-in-subtitle OCR needs macOS Apple Silicon (Apple
+Vision). Linux users: run `mise bootstrap` with the apt/dnf/pacman equivalents
+declared for `[bootstrap.packages]`; the pipeline works but translation falls
+back gracefully when Apple frameworks are unavailable.
 
-## Key Recipes
+## Key Tasks
 
-| Recipe             | Purpose                                                                 |
-| ------------------ | ----------------------------------------------------------------------- |
-| `just setup`       | First-time setup: submodules + release binary                          |
-| `just build`       | Release binary + vendored ilass                                        |
-| `just run <input>` | Translate (default). `--dry-run` to preview without writing            |
-| `just extract <input>` | Pull subtitles out (text + OCR), no translation                    |
-| `just test`        | Rust test suite (`cargo test --workspace`)                              |
-| `just check`       | Clippy `-D warnings` + `cargo fmt --check` (mirrors CI)                |
-| `just fix`         | Format all, auto-fix clippy, sort Cargo.toml dependencies                |
-| `just ci`          | `check` + `test` (CI equivalent)                                        |
+| Task                            | Purpose                                                       |
+| ------------------------------- | ------------------------------------------------------------- |
+| `mise run setup`                | First-time setup: submodules + release binary                 |
+| `mise run build`                | Release binaries + vendored ilass                             |
+| `mise run translate <input>`    | Translate (default). `--dry-run` to preview without writing   |
+| `mise run extract <input>`      | Pull subtitles out (text + OCR), no translation               |
+| `mise run test`                 | Rust test suite (`cargo test --workspace`)                    |
+| `mise run check`                | Clippy `-D warnings` + formatting checks (mirrors CI)         |
+| `mise run fix`                  | Format all, auto-fix clippy, sort Cargo.toml dependencies     |
+| `mise run ci`                   | `check` + `test` (CI equivalent)                              |
 
 ## Gate Chain
 
 ```sh
-just check   → clippy -D warnings + cargo fmt --check
-just test    → cargo test --workspace
-just ci      = check + test
+mise run check   → clippy -D warnings + formatting checks
+mise run test    → cargo test --workspace
+mise run ci      = check + test
 ```
 
-Run `just check && just test` before committing.
+Run `mise run check && mise run test` before committing.
 
 ## Advanced Usage
 
@@ -130,11 +133,11 @@ Download anime episodes from ogladajanime.pl (Polish hardsubs, best quality,
 no translation) from a canonical v2 JSON episode list.
 
 ```bash
-just anime-dl episodes.json
+mise run anime-dl episodes.json
 # or
-just anime-dl episodes.json --ui dashboard --episodes 1,2,3
+mise run anime-dl episodes.json --ui dashboard --episodes 1,2,3
 # or
-just anime-dl --input episodes.json --out ~/Videos/anime
+mise run anime-dl episodes.json --out ~/Videos/anime
 ```
 
 ### Resolving episode URLs
@@ -151,7 +154,7 @@ be resolved in a real browser via the Tampermonkey userscript:
      downloads `anime-{slug}.json` (canonical v2)
    - **▶ This episode** — resolves a single episode, downloads
      `anime-{slug}-ep{N}.json`
-5. Run `just anime-dl anime-{slug}.json` to download the episode files
+5. Run `mise run anime-dl anime-{slug}.json` to download the episode files
 
 **Canonical JSON format (v2):**
 
@@ -247,13 +250,13 @@ run-scoped only — it is never persisted in the manifest.
 
 ```bash
 # Resume an interrupted run: skip done, re-queue failed/cancelled
-just anime-dl episodes.json --resume
+mise run anime-dl episodes.json --resume
 
 # Only retry episodes that failed last run
-just anime-dl episodes.json --retry-failed
+mise run anime-dl episodes.json --retry-failed
 
 # Validate inputs + existing outputs without downloading
-just anime-dl episodes.json --validate-only
+mise run anime-dl episodes.json --validate-only
 ```
 
 Transient download failures retry with exponential backoff
@@ -268,25 +271,28 @@ sibnet / vk / mega / ok / dood / myvi / google / hqq / voe / mp4upload.
 `vk` URLs are canonicalized to `vkvideo.ru`. Output naming:
 `<out>/<slug>-E{NN}` (zero-padded).
 
-## macOS Dependencies
+## Dependencies
 
-The following are required on macOS (installed via `just brew`):
+Everything except Homebrew and Xcode Command Line Tools is installed by mise:
 
-1. **just** — command runner (the entry point for everything)
-2. **FFmpeg** — media processing (frame extraction, audio extraction, muxing)
-3. **git-lfs** — large file storage
-4. **pkg-config** — system library discovery
-5. **Xcode Command Line Tools** — for `swiftc` (compiles the Apple Translation,
-   Vision OCR, and SpeechAnalyzer bridges on first use)
+1. **mise** — toolchain manager and task runner (the entry point for everything)
+2. **Homebrew** (macOS) or apt/dnf/pacman (Linux) — installs **FFmpeg** (media
+   processing) and **pkgconf** (system library discovery) declared in
+   `[bootstrap.packages]`
+3. **Xcode Command Line Tools** (macOS) — for `swiftc` (compiles the Apple
+   Translation, Vision OCR, and SpeechAnalyzer bridges on first use)
+
+`[tools]` in `mise.toml` pins Rust 1.96 with rustfmt/clippy, nightly rustfmt,
+git-lfs, yt-dlp, taplo, shfmt, shellcheck, and cargo-sort.
 
 **Translation** and **ASR transcription** need macOS 26+. OCR needs macOS
 (Apple Silicon recommended).
 
 ## Linux
 
-Install the Brewfile equivalents from your distro's package manager, then
-`just setup`. The pipeline works, but translation/OCR features that depend on
-Apple frameworks are unavailable and gracefully return `None`.
+Run `mise bootstrap`; it installs FFmpeg and pkgconf through the system package
+manager. The pipeline works, but translation/OCR features that depend on Apple
+frameworks are unavailable and gracefully return `None`.
 
 ## Docs
 

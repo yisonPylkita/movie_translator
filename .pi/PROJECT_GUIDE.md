@@ -21,13 +21,13 @@ Filename parsing: `anitomy-pure` + regex. All ML inference native.
 
 | Command | Purpose |
 | --------- | --------- |
-| `just check && just test` | Full gate: clippy --workspace --all-targets -D warnings + nightly fmt --check + import check + all tests. Cite output. |
-| `just run <file/dir> [flags]` | Translate (default). Flags: --dry-run, --no-fetch, --model apple, --workers N, --batch-size N, --inpaint, --in-place, --keep-artifacts, --hardsub-ocr, --force, --transcribe [--transcribe-engine {apple,whisper}] |
-| `just extract <file/dir> [flags]` | Pull subs only, no translation. |
-| `just anime-dl "<name>" [--out DIR] [--json PATH]` | Download anime season. --file watchlist.txt for batch. One title per line, optional episode filter, # comments. |
-| `just setup` | Submodules + release build. Idempotent. `just brew` first on macOS. |
-| `just check-imports` | ast-grep import hygiene scan (rule at `.pi/rules/ast-grep-rules/rules/import-function-over-path.yml`). |
-| `just fix` | Auto-format + clippy fix + Cargo.toml sort. |
+| `mise run check && mise run test` | Full gate: clippy --workspace --all-targets -D warnings + nightly fmt --check + import check + all tests. Cite output. |
+| `mise run translate <file/dir> [flags]` | Translate (default). Flags: --dry-run, --no-fetch, --model apple, --workers N, --batch-size N, --inpaint, --in-place, --keep-artifacts, --hardsub-ocr, --force, --transcribe [--transcribe-engine {apple,whisper}] |
+| `mise run extract <file/dir> [flags]` | Pull subs only, no translation. |
+| `mise run anime-dl <json_path> [extra args]` | Download anime from a canonical episode JSON. |
+| `mise run setup` | Submodules + release build. Idempotent. `mise bootstrap` first for packages + tools. |
+| `mise run check-imports` | ast-grep import hygiene scan (rule at `.pi/rules/ast-grep-rules/rules/import-function-over-path.yml`). |
+| `mise run fix` | Auto-format + clippy fix + Cargo.toml sort. |
 
 ## File map
 
@@ -71,7 +71,7 @@ stages funnel through one worker. `GpuExecutor` methods only safe from
 
 ### Build / toolchain
 
-- `rust-toolchain.toml` = single SOT for compiler version (local + CI). Bump deliberately.
+- `mise.toml` `[tools]` = single SOT for compiler version (local + CI). Bump deliberately.
 - `.translate_temp/` and `test_workdir/` = scratch (gitignored). `--keep-artifacts` populates former for debugging.
 
 ## Import hygiene (MUST)
@@ -94,7 +94,7 @@ doc-comment backtick refs.
 
 **After any import edit, run `cargo +nightly fmt`** (sorts imports automatically).
 
-Checked by `just check` via ast-grep rule at `.pi/rules/ast-grep-rules/rules/import-function-over-path.yml`.
+Checked by `mise run check` via ast-grep rule at `.pi/rules/ast-grep-rules/rules/import-function-over-path.yml`.
 Note: rule flags some idiomatic one-offs (`Vec::new()`, `Path::new()`) — will be refined later.
 
 ### No unnecessary type annotations
@@ -150,7 +150,7 @@ the catalog from root `AGENTS.md`.
 
 | Skill | When to load |
 | ------- | ------------- |
-| `gate-verify` | Run `just check + test`, report exact failing gate/test |
+| `gate-verify` | Run `mise run check` + `mise run test`, report exact failing gate/test |
 | `ml-stage-debug` | Diagnose translation/OCR/inpaint Rust/Swift bridge failures |
 | `subtitle-fetch-align-debug` | Diagnose provider, validation, ilass/xcorr alignment, dialogue classification |
 | `benchmark-runner` | Audit stored ASR/translation benchmark regressions |

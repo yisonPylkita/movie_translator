@@ -20,17 +20,17 @@ Filename parsing: `anitomy-pure` + regex.
 - Dialogue detection structural (position ratio, length, density). NOT keyword-based.
 - Multiple viable subtitle candidates preserved per track.
 - macOS-only Apple bridges (OCR, Translation). Linux errors gracefully.
-- `rust-toolchain.toml` = single source of truth for compiler version.
+- `mise.toml` `[tools]` = single source of truth for compiler version.
 
 ## Important Commands
 
-- Build: `just setup` (submodules + release build), `just brew` first on macOS
-- Full gate: `just check && just test`
-- Format: `just fix` (auto-format + clippy fix + Cargo.toml sort)
-- Import check: `just check-imports`
-- Run: `just run <file/dir> [flags]`
-- Extract subs: `just extract <file/dir> [flags]`
-- Anime download: `just anime-dl "<name>"`
+- Build: `mise run setup` (submodules + release build), `mise bootstrap` first for packages + tools
+- Full gate: `mise run check && mise run test`
+- Format: `mise run fix` (auto-format + clippy fix + Cargo.toml sort)
+- Import check: `mise run check-imports`
+- Run: `mise run translate <file/dir> [flags]`
+- Extract subs: `mise run extract <file/dir> [flags]`
+- Anime download: `mise run anime-dl <json_path>`
 
 ## Repository Conventions
 

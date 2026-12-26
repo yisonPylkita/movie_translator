@@ -1,0 +1,177 @@
+[tools]
+rust = [
+  { version = "1.96.0", components = [
+    "rustfmt",
+    "clippy",
+  ], profile = "minimal" },
+  { version = "nightly", components = [
+    "rustfmt",
+  ], profile = "minimal" },
+]
+"cargo:cargo-sort" = "latest"
+git-lfs = "latest"
+taplo = "latest"
+shfmt = "latest"
+shellcheck = "latest"
+yt-dlp = "latest"
+
+[bootstrap.packages]
+ffmpeg = "latest"
+pkgconf = "latest"
+
+[env]
+_.file = ".env"
+
+[tasks.setup]
+description = "First-time setup: submodules + release binary"
+run = [
+  { task = "submodules" },
+  { task = "build" },
+  "echo 'Setup complete. Try: mise run translate /path/to/video.mkv --dry-run'",
+]
+
+[tasks.bootstrap]
+hide = true
+run = "mise run setup"
+
+[tasks.submodules]
+description = "Initialise git submodules (vendor/ilass)"
+run = "git submodule update --init --recursive"
+
+[tasks.build]
+description = "Build the release binaries and the vendored ilass aligner"
+run = [
+  "cargo build --release --bin movie-translator --bin anime-dl",
+  "cd vendor/ilass && cargo build --release",
+]
+
+[tasks.clean]
+description = "Remove all Rust build artifacts"
+run = "cargo clean"
+
+[tasks.translate]
+description = "Translate videos: mise run translate <file-or-dir> [flags] (pass -- --help for CLI flags)"
+run = "cargo run --release --quiet --bin movie-translator --"
+
+[tasks.extract]
+description = "Extract subtitles (text + burned-in OCR), no translation: mise run extract <file-or-dir>"
+run = "cargo run --release --quiet --bin movie-translator -- extract"
+
+[tasks.anime-dl]
+description = "Download anime: mise run anime-dl <json_path> [extra args]"
+run = "cargo run --release --quiet --bin anime-dl -- --input"
+
+[tasks.test]
+description = "Run the Rust test suite: mise run test [extra cargo-test args]"
+run = "cargo test --workspace"
+
+[tasks.fix]
+description = "Format, lint, and sort all files"
+run = [
+  { task = "fix-rust" },
+  { task = "fix-toml" },
+  { task = "fix-sh" },
+  { task = "fix-swift" },
+  { task = "fix-json" },
+  { task = "fix-clippy" },
+  { task = "tidy-check-deps" },
+  "echo 'All files formatted, linted, and dependencies sorted.'",
+]
+
+[tasks.fix-rust]
+description = "Format Rust code with nightly rustfmt"
+run = "cargo +nightly fmt"
+
+[tasks.fix-toml]
+description = "Format TOML files with taplo"
+run = "find . -name '*.toml' -not -path './.git/*' -not -path './target/*' -not -path './vendor/*' -exec taplo format {} +"
+
+[tasks.fix-sh]
+description = "Format shell scripts with shfmt"
+run = "find . -name '*.sh' -not -path './.git/*' -not -path './target/*' -not -path './vendor/*' -exec shfmt -w -i 2 {} +"
+
+[tasks.fix-swift]
+description = "Format Swift files with swift-format (if installed)"
+run = "if command -v swift-format >/dev/null 2>&1; then find . -name '*.swift' -not -path './.git/*' -not -path './target/*' -not -path './vendor/*' -exec swift-format -i {} + 2>/dev/null || true; fi"
+
+[tasks.fix-json]
+description = "Format JSON files with jq (canonical sort-keys)"
+run = '''
+find . -name '*.json' -not -path './.git/*' -not -path './target/*' -not -path './vendor/*' -not -path './.pi/*' -not -path './.pi-subagents/*' -not -name 'package-lock.json' -not -name 'Cargo.lock' -exec sh -c 'jq --sort-keys . "$1" > "$1.tmp" && mv "$1.tmp" "$1"' _ {} \; 2>/dev/null || true
+'''
+
+[tasks.fix-clippy]
+description = "Auto-fix clippy warnings"
+run = "cargo clippy --workspace --all-targets --fix --allow-dirty --allow-staged -- -D warnings"
+
+[tasks.tidy-check-deps]
+description = "Check that Cargo.toml dependencies are alphabetically sorted"
+run = "cargo sort -w --check"
+
+[tasks.check]
+description = "Validate formatting and lints (clippy + fmt)"
+run = [
+  { task = "check-clippy" },
+  { task = "check-fmt" },
+  "echo 'All checks passed.'",
+]
+
+[tasks.check-clippy]
+description = "Run clippy with warnings denied"
+run = "cargo clippy --workspace --all-targets -- -D warnings"
+
+[tasks.check-fmt]
+description = "Check formatting of all file types"
+run = [
+  { task = "check-fmt-rust" },
+  { task = "check-fmt-toml" },
+  { task = "check-fmt-sh" },
+  { task = "check-fmt-swift" },
+  { task = "check-fmt-json" },
+  { task = "check-imports" },
+  "echo 'All formatting checks passed.'",
+]
+
+[tasks.check-fmt-rust]
+description = "Check Rust formatting with nightly rustfmt"
+run = "cargo +nightly fmt --check"
+
+[tasks.check-fmt-toml]
+description = "Check TOML formatting with taplo"
+run = '''
+find . -name '*.toml' -not -path './.git/*' -not -path './target/*' -not -path './vendor/*' -exec taplo format --check {} + 2>&1 || { echo 'TOML formatting issues found. Run: mise run fix-toml'; exit 1; }
+'''
+
+[tasks.check-fmt-sh]
+description = "Check shell script formatting with shfmt"
+run = '''
+find . -name '*.sh' -not -path './.git/*' -not -path './target/*' -not -path './vendor/*' -exec shfmt -d -i 2 {} + 2>&1 || { echo 'Shell formatting issues found. Run: mise run fix-sh'; exit 1; }
+'''
+
+[tasks.check-fmt-swift]
+description = "Check Swift formatting with swift-format (best-effort)"
+run = '''
+if command -v swift-format >/dev/null 2>&1; then find . -name '*.swift' -not -path './.git/*' -not -path './target/*' -not -path './vendor/*' -exec swift-format -m format {} + 2>/dev/null || true; fi
+'''
+
+[tasks.check-fmt-json]
+description = "Check JSON formatting with jq --sort-keys"
+run = '''
+find . -name '*.json' -not -path './.git/*' -not -path './target/*' -not -path './vendor/*' -not -path './.pi/*' -not -path './.pi-subagents/*' -not -name 'package-lock.json' -not -name 'Cargo.lock' -print0 | xargs -0 -I{} sh -c 'jq --sort-keys . "$1" | diff - "$1" >/dev/null 2>&1 || { echo "JSON formatting issue: $1"; exit 1; }' _ {}
+'''
+
+[tasks.check-imports]
+description = "Check use-import hygiene with ast-grep (non-blocking if sg is absent)"
+run = "./scripts/check_imports.sh"
+
+[tasks.ci]
+description = "Run check + test (CI equivalent)"
+run = [{ task = "check" }, { task = "test" }]
+
+[tasks.install-hooks]
+description = "Install a git pre-commit hook that runs mise run fix && mise run check"
+run = '''
+printf '#!/bin/sh\nmise run fix && mise run check\n' > .git/hooks/pre-commit
+chmod +x .git/hooks/pre-commit
+echo 'Pre-commit hook installed (runs mise run fix + mise run check).'
+'''

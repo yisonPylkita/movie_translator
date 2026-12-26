@@ -3,6 +3,7 @@
 
 # Secrets
 .env
+mise.local.toml
 
 # Project specific
 movies/

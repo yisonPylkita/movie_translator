@@ -32,7 +32,7 @@ Rules:
 
 Load named domain skill on demand when task matches (`.pi/skills/<name>/SKILL.md`):
 
-- `gate-verify`: run full `just check + test`, report exact failure
+- `gate-verify`: run full `mise run check` + `mise run test`, report exact failure
 - `ml-stage-debug`: diagnose Swift bridge failures
 - `subtitle-fetch-align-debug`: diagnose provider/alignment issues
 - `benchmark-runner`: audit stored benchmark regressions

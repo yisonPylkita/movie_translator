@@ -1,18 +1,18 @@
 /**
  * Gate Extension — repo-specific auto-format + fast-gate enforcement.
  *
- * 1. AUTO-FIX: after every edit/write of a tracked file, runs `just fix-rust`
+ * 1. AUTO-FIX: after every edit/write of a tracked file, runs `mise run fix-rust`
  *    (formats .rs files with `cargo +nightly fmt`) so the nightly-only
  *    `group_imports = "StdExternalCrate"` setting is always applied.
  *
- * 2. TOOLCHAIN GUARD: when rust-toolchain.toml is edited, sends a reminder to
+ * 2. TOOLCHAIN GUARD: when mise.toml is edited, sends a reminder to
  *    bump deliberately (it's the single source of truth for the compiler version).
  *
  * 3. FAST-GATE: when the agent finishes a turn with dirty tree, runs
- *    `just check-fmt-rust` to verify formatting. If it fails, injects a
+ *    `mise run check-fmt-rust` to verify formatting. If it fails, injects a
  *    fix-next-turn message.
  *
- * All formatting uses the nightly toolchain via the justfile recipes so the
+ * All formatting uses the nightly toolchain via the mise tasks so the
  * nightly-only `group_imports = "StdExternalCrate"` in rustfmt.toml is applied.
  */
 
@@ -66,18 +66,15 @@ export default function (pi: ExtensionAPI) {
 		if (!fp || !isTrackedFile(fp)) return;
 
 		// ── TOOLCHAIN GUARD ───────────────────────────────────────────────
-		if (
-			!toolchainWarningSent &&
-			(fp.endsWith("rust-toolchain.toml") || fp.endsWith("rust-toolchain"))
-		) {
+		if (!toolchainWarningSent && fp.endsWith("mise.toml")) {
 			toolchainWarningSent = true;
 			pi.sendMessage(
 				{
 					customType: "gate",
 					content: `## ⚠️ Toolchain version changed
 
-\`${fp}\` was modified. **\`rust-toolchain.toml\` is the single source of truth**
-for the Rust compiler version (local + CI both read it via \`rustup show\`).
+\`${fp}\` was modified. **\`mise.toml\` \`[tools]\` is the single source of truth**
+for the Rust compiler version (local + CI both read it via mise).
 
 Before claiming done:
 1. Confirm the bump is intentional
@@ -94,9 +91,9 @@ Bump deliberately.`,
 		// ── AUTO-FIX for .rs files ───────────────────────────────────────
 		if (!fp.endsWith(".rs")) return;
 
-		// Delegate to `just fix-rust` (cargo +nightly fmt) so the nightly-only
+		// Delegate to `mise run fix-rust` (cargo +nightly fmt) so the nightly-only
 		// group_imports = StdExternalCrate setting is applied across the workspace.
-		const r = await pi.exec("just", ["fix-rust"]);
+		const r = await pi.exec("mise", ["run", "fix-rust"]);
 		if (r.code !== 0) {
 			pi.sendMessage(
 				{
@@ -122,9 +119,9 @@ Bump deliberately.`,
 		}
 		if (!dirty.includes(".rs")) return;
 
-		// Delegate to `just check-fmt-rust` (cargo +nightly fmt --check)
+		// Delegate to `mise run check-fmt-rust` (cargo +nightly fmt --check)
 		// instead of re-implementing a subset of checks.
-		const fmt = await pi.exec("just", ["check-fmt-rust"]);
+		const fmt = await pi.exec("mise", ["run", "check-fmt-rust"]);
 		if (fmt.code !== 0 && !lastGateFailed) {
 			lastGateFailed = true;
 			pi.sendMessage(
@@ -136,7 +133,7 @@ Bump deliberately.`,
 ${fmt.stdout || fmt.stderr}
 \`\`\`
 
-Run \`just fix-rust\` to fix, then \`just check && just test\` to finish.`,
+Run \`mise run fix-rust\` to fix, then \`mise run check && mise run test\` to finish.`,
 					display: true,
 				},
 				{ deliverAs: "nextTurn" },
@@ -148,7 +145,7 @@ Run \`just fix-rust\` to fix, then \`just check && just test\` to finish.`,
 
 	// ─── Register the /gate command for manual invocation ─────────────────
 	pi.registerCommand("gate", {
-		description: "Run just check-fmt-rust on the dirty tree",
+		description: "Run mise run check-fmt-rust on the dirty tree",
 		handler: async (_args, ctx) => {
 			ctx.ui.notify("Running fast gates...", "info");
 			const r = await pi.exec("git", ["status", "--porcelain"]);
@@ -161,7 +158,7 @@ Run \`just fix-rust\` to fix, then \`just check && just test\` to finish.`,
 				ctx.ui.notify("Working tree clean — nothing to gate", "info");
 				return;
 			}
-			const fmt = await pi.exec("just", ["check-fmt-rust"]);
+			const fmt = await pi.exec("mise", ["run", "check-fmt-rust"]);
 			if (fmt.code !== 0) {
 				ctx.ui.notify(
 					`Formatting check FAILED:\n${fmt.stdout || fmt.stderr}`,
@@ -169,7 +166,7 @@ Run \`just fix-rust\` to fix, then \`just check && just test\` to finish.`,
 				);
 			} else {
 				ctx.ui.notify(
-					"Formatting: PASSED ✓\n\nRemember: run the full `just check && just test` before committing.",
+					"Formatting: PASSED ✓\n\nRemember: run the full `mise run check && mise run test` before committing.",
 					"info",
 				);
 			}
@@ -181,8 +178,8 @@ Run \`just fix-rust\` to fix, then \`just check && just test\` to finish.`,
 		name: "check_fast_gate",
 		label: "Check Fast Gate",
 		description:
-			"Run just check-fmt-rust (cargo +nightly fmt --check) to verify Rust formatting is clean. Does NOT run clippy or tests — those are the slow gates.",
-		promptSnippet: "Run just check-fmt-rust to verify formatting",
+			"Run mise run check-fmt-rust (cargo +nightly fmt --check) to verify Rust formatting is clean. Does NOT run clippy or tests — those are the slow gates.",
+		promptSnippet: "Run mise run check-fmt-rust to verify formatting",
 		promptGuidelines: [
 			"Use check_fast_gate before claiming work is complete to verify formatting passes.",
 		],
@@ -198,13 +195,13 @@ Run \`just fix-rust\` to fix, then \`just check && just test\` to finish.`,
 					details: { clean: true },
 				};
 			}
-			const fmt = await pi.exec("just", ["check-fmt-rust"]);
+			const fmt = await pi.exec("mise", ["run", "check-fmt-rust"]);
 			if (fmt.code !== 0) {
 				return {
 					content: [
 						{
 							type: "text",
-							text: `⛔ Rust formatting FAILED:\n\n\`\`\`\n${fmt.stdout || fmt.stderr}\n\`\`\`\n\nFix with \`just fix-rust\` then run \`just check && just test\`.`,
+							text: `⛔ Rust formatting FAILED:\n\n\`\`\`\n${fmt.stdout || fmt.stderr}\n\`\`\`\n\nFix with \`mise run fix-rust\` then run \`mise run check && mise run test\`.`,
 						},
 					],
 					details: { clean: false, fail: fmt.stdout || fmt.stderr },
@@ -214,7 +211,7 @@ Run \`just fix-rust\` to fix, then \`just check && just test\` to finish.`,
 				content: [
 					{
 						type: "text",
-						text: "✅ Formatting: PASSED.\n\nRemember: run `just check && just test` before committing.",
+						text: "✅ Formatting: PASSED.\n\nRemember: run `mise run check && mise run test` before committing.",
 					},
 				],
 				details: { clean: true },

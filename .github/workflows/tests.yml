@@ -27,29 +27,23 @@ jobs:
         with:
           submodules: true
 
-      - name: Install pinned Rust toolchain
-        run: rustup show
-
-      - name: Install nightly with rustfmt
-        run: rustup toolchain install nightly --component rustfmt
+      - name: Install tools via mise
+        uses: jdx/mise-action@v5.7.1
 
       - name: Cache cargo build
         uses: Swatinem/rust-cache@v2.9.3
 
       - name: Rustfmt (check, nightly)
-        run: cargo +nightly fmt --check
+        run: mise run check-fmt-rust
 
       - name: Clippy (deny warnings)
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: mise run check-clippy
 
       - name: Build workspace
         run: cargo build --workspace
 
-      - name: Install cargo-sort
-        run: cargo install cargo-sort
-
       - name: Cargo.toml dependency sorting
-        run: cargo sort -w --check
+        run: mise run tidy-check-deps
 
       - name: Run Rust tests
-        run: cargo test --workspace
+        run: mise run test

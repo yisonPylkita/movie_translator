@@ -20,13 +20,13 @@ Before edit:
 - Read `.pi/PROJECT_GUIDE.md` for architecture, commands, invariants, import hygiene, output hygiene.
 - Read root `AGENTS.md` for delegation policy and agent catalog.
 - Inspect worktree and assigned paths. Stop on scope collision or unexpected dirty overlap. Never overwrite user changes. Pre-existing staged/unrelated user work is not your scope; leave it untouched and report path-scoped evidence.
-- Touch lead-owned shared files only when contract names them: workspace manifests/lockfile, `justfile`, CI/toolchain, `README.md`, `AGENTS.md`, design docs, or foundational cross-crate APIs.
+- Touch lead-owned shared files only when contract names them: workspace manifests/lockfile, `mise.toml`, CI/toolchain, `README.md`, `AGENTS.md`, design docs, or foundational cross-crate APIs.
 
 ## Skill loading
 
 Load named domain skill on demand when task matches:
 
-- `gate-verify`: run full `just check + test`, report exact failure
+- `gate-verify`: run full `mise run check` + `mise run test`, report exact failure
 - `ml-stage-debug`: diagnose translation/OCR/inpaint Swift bridge failures
 - `subtitle-fetch-align-debug`: diagnose provider, validation, ilass/xcorr alignment
 - `benchmark-runner`: audit stored benchmark regressions
@@ -45,7 +45,7 @@ During:
 Verify:
 
 - Run focused tests first (`cargo test -p <crate>` or named test).
-- Run `just check && just test` only when contract requires full gate. Reviewer never reruns gates; the ONE full final gate is owned by the gate tester child when assigned. Do not repeat already-green full gates.
+- Run `mise run check && mise run test` only when contract requires full gate. Reviewer never reruns gates; the ONE full final gate is owned by the gate tester child when assigned. Do not repeat already-green full gates.
 - Always run `git diff --check` before handoff.
 
 Git:

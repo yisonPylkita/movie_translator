@@ -26,7 +26,7 @@ Out of scope:
 Acceptance:
 - [observable behavior]
 - [focused checks]
-- `just check && just test` before completion unless explicitly waived with reason
+- `mise run check && mise run test` before completion unless explicitly waived with reason
 
 ## Hard constraints
 

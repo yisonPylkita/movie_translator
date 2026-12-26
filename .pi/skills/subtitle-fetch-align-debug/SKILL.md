@@ -59,7 +59,7 @@ blaming the file.
    s) or OP/ED removal (60-90 s+). A known static-offset case is on
    Konosuba S1E1.
 2. Did ilass run or did it fall back to xcorr? The fallback is coarser.
-   If ilass failed, find out why (vendored engine built? `just build`
+   If ilass failed, find out why (vendored engine built? `mise run build`
    builds `vendor/ilass`).
 3. Offset varies within the file → piecewise alignment needed; confirm
    the pre-OP / post-OP segmentation.

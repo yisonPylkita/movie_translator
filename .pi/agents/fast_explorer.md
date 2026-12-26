@@ -26,14 +26,14 @@ Rules:
 - Default one scout per question; skip scouting when the task brief or a prior handoff already supplies the needed evidence; answer from supplied context instead. No multi-scout fanout.
 - Preserve pure-Rust architecture and crate boundaries.
 - Prefer targeted `rg` and `read` over dumps. Follow callers, tests, and docs when needed.
-- No full `just check` or `just test` unless task asks.
+- No full `mise run check` or `mise run test` unless task asks.
 - Label fact vs inference vs unknown.
 
 ## Skill loading
 
 Load named domain skill on demand when task matches (`.pi/skills/<name>/SKILL.md`):
 
-- `gate-verify`: run full `just check + test`, report exact failure
+- `gate-verify`: run full `mise run check` + `mise run test`, report exact failure
 - `ml-stage-debug`: diagnose Swift bridge failures
 - `subtitle-fetch-align-debug`: diagnose provider/alignment issues
 - `benchmark-runner`: audit stored benchmark regressions

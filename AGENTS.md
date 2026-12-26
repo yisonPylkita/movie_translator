@@ -20,7 +20,7 @@ One-shot orientation. English→Polish video subtitle translator (MKV/MP4).
 - **Serialize GPU + outward actions.** `--in-place`, `git lfs`, looped provider
   fetches — confirm, don't parallelise.
 - **Verify via gate chain, cite evidence.** Never assert "done" without
-  `just check` / `just test` output.
+  `mise run check` / `mise run test` output.
 - **No code index** — grep/ripgrep. Prefer compiler-driven refactors.
 - **One writer per cwd/worktree.** Max 3 concurrent children: 1 writer + up to 2
   read-only, only when useful. Parallel writers only in isolated clean git worktrees.
@@ -33,7 +33,7 @@ One-shot orientation. English→Polish video subtitle translator (MKV/MP4).
   repo archaeology.
 - **Token discipline:** child handoffs ≤600 tokens; owner ≤1000. Logs to named
   artifacts file-only. Never set toolBudget/turnBudget in persistent config.
-- **Gates:** targeted tests per lane; one full `just check && just test` per
+- **Gates:** targeted tests per lane; one full `mise run check && mise run test` per
   coherent delivery owned by the gate tester; reviewer does not rerun gates;
   baseline full gate only evidence-driven.
 - **Review cadence:** review engine/process/filesystem/security slices before
@@ -65,7 +65,7 @@ Defined in `.pi/skills/<name>/SKILL.md`. Loaded on demand by children; parent ne
 
 | Skill | When to load |
 | ------- | ------------- |
-| `gate-verify` | Run `just check + test`, report exact failing gate/test. Read-only. |
+| `gate-verify` | Run `mise run check` + `mise run test`, report exact failing gate/test. Read-only. |
 | `ml-stage-debug` | Diagnose translation/OCR/inpaint Rust/Swift bridge failures |
 | `subtitle-fetch-align-debug` | Diagnose provider, validation, ilass/xcorr alignment, dialogue classification |
 | `benchmark-runner` | Audit stored ASR/translation benchmark regressions |

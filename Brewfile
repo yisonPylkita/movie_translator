@@ -1,5 +1,0 @@
-brew "direnv"
-brew "just"
-brew "git-lfs"
-brew "ffmpeg"
-brew "pkg-config"

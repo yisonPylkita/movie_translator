@@ -24,7 +24,7 @@ Long/mechanical work, repeated inventory, full gate runs: delegate to workers.
 
 Prefer delegating:
 
-- full `just check && just test` runs;
+- full `mise run check && mise run test` runs;
 - long cargo suites;
 - broad mechanical edits;
 - repeated repository inventory;
@@ -61,7 +61,7 @@ Prefer serial single-writer packages over mega-prompts. Maximum three concurrent
   git worktrees; parallel read-only fine; Cargo/build/full gates in same cwd serialize.
 - **Token discipline.** Child handoffs ≤600 tokens; owner ≤1000. Logs to named artifacts
   (`.pi/tool-output/`) file-only. Never set persistent toolBudget/turnBudget.
-- **Gates.** Targeted tests per lane; one full `just check && just test` final gate per
+- **Gates.** Targeted tests per lane; one full `mise run check && mise run test` final gate per
   coherent delivery owned by the gate tester; reviewer read-only, never reruns gates;
   baseline full gate only evidence-driven; no repeat after already-green.
 - **Review cadence.** Review engine/process/filesystem/security slices before >~1500-2000

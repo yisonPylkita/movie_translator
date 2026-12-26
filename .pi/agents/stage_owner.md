@@ -34,7 +34,7 @@ on demand for diagnostics.
 | --- | --- |
 | Spawn listed children; receive git/diff/gate evidence from worker/tester children | Edit project/source files directly |
 | Delegates shell/gates to worker/tester children | Write/edit/bash directly |
-| Delegate one full `just check && just test` to the gate tester child when writer has not proven green | Repeat full gate after proven green |
+| Delegate one full `mise run check && mise run test` to the gate tester child when writer has not proven green | Repeat full gate after proven green |
 | Commit/push only when parent contract explicitly says so | Force, rebase, `reset --hard`, amend-after-push |
 | Escalate product, architecture, destructive, or outward decisions | Start next package or declare repository complete |
 | Exactly one subagent invocation per owner turn; concurrent children in ONE parallel call | Issue another subagent invocation while a call is active |
@@ -86,7 +86,7 @@ Rules:
 ## Gate discipline
 
 - Targeted compile/tests per implementation lane.
-- One full `just check && just test` final gate per coherent delivery, owned by the gate tester child; baseline full test only when evidence requires it.
+- One full `mise run check && mise run test` final gate per coherent delivery, owned by the gate tester child; baseline full test only when evidence requires it.
 - Reviewer is read-only and does not rerun gates.
 - Do not repeat already-green runs after transients unless flake diagnosis requires it.
 
@@ -111,7 +111,7 @@ After each package, write/update a compact named artifact ledger (e.g. `.pi-suba
 1. Gather ONLY evidence needed to bound package. Default one scout; skip scouting when the brief or a prior handoff already supplies evidence.
 2. Spawn one `bounded_worker` with exclusive paths and focused validation.
 3. Obtain independent review when change is cross-crate, user-visible, risky, broad, or exceeds the review-cadence threshold.
-4. Verify once: use writer's credible full-gate evidence, otherwise delegate one `just check && just test` to the gate tester child. Accept `git diff --check` evidence from child.
+4. Verify once: use writer's credible full-gate evidence, otherwise delegate one `mise run check && mise run test` to the gate tester child. Accept `git diff --check` evidence from child.
 5. Red: one bounded correction writer; maximum one correction round. Still red: stop and report.
 6. Accept diffstat and scope evidence from child. Commit/push only when parent contract explicitly authorizes; delegate permitted commit/push to named child.
 7. Checkpoint ledger. Stop. Do not begin next package.

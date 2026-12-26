@@ -41,7 +41,7 @@ Repository remains source of truth. Chat and agent output never replace code, te
 | `bounded_worker` | One exclusive write scope plus focused checks |
 | `stage_owner` | One broader work package through writer, review, and verification |
 | Reviewer | Independent correctness, regression, test, simplicity, or domain review |
-| `gate-verify` skill | Full `just check` and `just test` evidence |
+| `gate-verify` skill | Full `mise run check` and `mise run test` evidence |
 | Domain skills | ML-stage, subtitle-fetch/alignment, and benchmark diagnostics |
 
 ## Universal constraints
@@ -83,7 +83,7 @@ agent_task:
   verification:
     focused:
       - "cargo test -p mt-... <name>"
-    full_gate: "just check && just test | not required with reason"
+    full_gate: "mise run check && mise run test | not required with reason"
   git:
     commit: false
     push: false
@@ -93,7 +93,7 @@ agent_task:
     - "real external/GPU/destructive action needed"
 ```
 
-Shared files require explicit ownership: root manifests/lockfile, `justfile`, CI/toolchain, `README.md`, `AGENTS.md`, architecture/design docs, and foundational public APIs used across crates.
+Shared files require explicit ownership: root manifests/lockfile, `mise.toml`, CI/toolchain, `README.md`, `AGENTS.md`, architecture/design docs, and foundational public APIs used across crates.
 
 ## Writer prompt
 
@@ -212,8 +212,8 @@ Spend cheapest adequate evidence first:
 1. formatter/LSP/static diagnostics;
 2. focused crate/unit tests;
 3. synthetic or dry-run path;
-4. `just check`;
-5. `just test`;
+4. `mise run check`;
+5. `mise run test`;
 6. benchmark, real media, GPU, provider, or browser run only when change requires and owner authorizes it.
 
 Observe produced artifact when behavior matters; exit code alone may be insufficient. Never regenerate expected benchmark/golden output only to turn failure green.
